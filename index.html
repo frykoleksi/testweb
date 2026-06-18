@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LN & Anime Reader - Fry Media Official</title>
+
+    <link rel="stylesheet" href="theme.css">
+
+    <style>
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        .novel-header {
+            text-align: center;
+            padding: 50px 0 30px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cover-img {
+            width: 190px;
+            height: 270px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 121, 198, 0.3);
+            margin-bottom: 25px;
+            border: 2px solid var(--pink-glow);
+            object-fit: cover;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: var(--pink-glow);
+            text-shadow: 0 0 15px rgba(255, 121, 198, 0.5);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .staff-info { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
+        .staff-info b { color: var(--accent-blue); text-shadow: 0 0 10px rgba(59, 130, 246, 0.4); }
+
+        .seiyuu-info {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            text-align: center;
+            background: rgba(255,255,255,0.03);
+            padding: 10px 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        .genres { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 20px; }
+        .genres .tag {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 9px;
+            color: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(5, 7, 10, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            border-left: 4px solid var(--pink-glow);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .synopsis-text {
+            color: #cbd5e1;
+            font-size: 15px;
+            text-align: justify;
+            white-space: pre-line;
+        }
+
+        .video-card {
+            border-left: 4px solid var(--accent-blue);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .season-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        .season-tab-btn {
+            background: #111827;
+            color: var(--text-dim);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .season-tab-btn.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .episode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .episode-btn {
+            background: #1e293b;
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .episode-btn:hover {
+            background: var(--card-bg);
+            border-color: var(--pink-glow);
+            color: var(--pink-glow);
+            box-shadow: 0 0 10px rgba(255, 121, 198, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .theater-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #020408;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .theater-container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .theater-player {
+            position: relative;
+            width: 100% !important;
+            aspect-ratio: 16 / 9 !important;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            margin: 0 auto;
+        }
+
+        .theater-player iframe {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            object-fit: cover !important;
+            min-width: 100% !important;
+            min-height: 100% !important;
+        }
+
+        .theater-controls {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: #1e293b;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .control-btn:hover {
+            background: var(--pink-glow);
+            color: black;
+            box-shadow: 0 0 15px var(--pink-glow);
+        }
+
+        .close-btn { background: #dc2626; }
+        .close-btn:hover { background: #ff4d4d; box-shadow: 0 0 15px #ff4d4d; color: white; }
+
+        .volume-box { margin-bottom: 50px; }
+
+        .banner-container {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .volume-label {
+            background: var(--accent-blue);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: 900;
+            font-size: 11px;
+            margin-bottom: 15px;
+            display: inline-block;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .chapter-item {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,.05);
+            border-left: 3px solid var(--accent);
+        }
+
+        .chapter-item:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: #0f172a;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .art-item {
+            border-color: rgba(255, 121, 198, 0.3);
+            background: rgba(255, 121, 198, 0.05);
+        }
+
+        footer { text-align: center; padding: 50px; color: #475569; font-size: 11px; }
+
+        @media (max-width: 600px) {
+            .chapter-grid { grid-template-columns: 1fr 1fr; }
+            .episode-grid { grid-template-columns: repeat(4, 1fr); }
+            .banner-container { justify-content: center; }
+        }
+
+        .ads-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(2, 4, 8, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .ads-overlay.show {
+            opacity: 1; pointer-events: auto;
+        }
+
+        .ads-card {
+            background: #0f172a;
+            border: 2px solid var(--pink-glow);
+            box-shadow: 0 0 30px rgba(255, 121, 198, 0.3);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            position: relative;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ads-overlay.show .ads-card {
+            transform: scale(1);
+        }
+
+        .ads-close {
+            position: absolute;
+            top: 10px; right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 11;
+            transition: 0.2s;
+        }
+
+        .ads-close:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            box-shadow: 0 0 10px #dc2626;
+        }
+
+        .ads-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ads-media-img {
+            width: 100%;
+            height: auto;
+            max-height: 240px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .ads-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .ads-tag {
+            background: rgba(255, 121, 198, 0.15);
+            color: var(--pink-glow);
+            font-size: 9px;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 121, 198, 0.3);
+        }
+
+        .ads-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 0 0 8px 0;
+        }
+
+        .ads-desc {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin: 0 0 18px 0;
+            line-height: 1.5;
+        }
+
+        .ads-btn {
+            background: var(--accent-blue);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            transition: 0.2s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .ads-btn:hover {
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .pass-gate-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #020408;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .pass-gate-card {
+            background: linear-gradient(145deg, #0f172a, #05070a);
+            border: 2px solid var(--pink-glow);
+            box-shadow: 0 0 35px rgba(255, 121, 198, 0.25);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 460px;
+            padding: 25px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .pass-gate-title {
+            color: var(--pink-glow);
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pass-gate-notice {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 12px;
+            color: #cbd5e1;
+            text-align: justify;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .pass-gate-input-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .pass-gate-input {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 45px 12px 12px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        .pass-gate-input:focus {
+            border-color: var(--pink-glow);
+            box-shadow: 0 0 10px rgba(255, 121, 198, 0.2);
+        }
+
+.pass-gate-toggle-v {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+
+        .pass-gate-toggle-v:hover {
+            color: var(--pink-glow);
+        }
+
+        .pass-gate-btn {
+            width: 100%;
+            background: var(--pink-glow);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 121, 198, 0.3);
+        }
+
+        .pass-gate-btn:hover {
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .pass-gate-card.error-card {
+            border-color: var(--error-red);
+            box-shadow: 0 0 35px rgba(220, 38, 38, 0.3);
+        }
+
+        .error-card .pass-gate-title {
+            color: var(--error-red);
+            text-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+        }
+
+        .error-countdown-text {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-top: 15px;
+        }
+
+        .error-countdown-text strong {
+            color: var(--error-red);
+            font-size: 16px;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 50px 0 30px 0;
+            position: relative;
+        }
+        .section-divider::before, .section-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to var(--direction, right), transparent, rgba(255, 121, 198, 0.5), var(--accent-blue));
+        }
+        .section-divider::after {
+            --direction: left;
+        }
+        .section-divider-text {
+            background: #090d16;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: var(--text-main);
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 15px;
+        }
+
+        /* FMO MODERN UI UPGRADE */
+        :root{
+            --modern-glass: rgba(15,23,42,.72);
+            --modern-border: rgba(255,255,255,.10);
+        }
+        body{
+            background:
+              radial-gradient(circle at top left, rgba(59,130,246,.16), transparent 35%),
+              radial-gradient(circle at top right, rgba(255,121,198,.12), transparent 30%),
+              var(--bg-dark) !important;
+        }
+        body::before{
+            content:"";
+            position:fixed;
+            inset:0;
+            pointer-events:none;
+            background:linear-gradient(180deg,transparent,rgba(0,0,0,.25));
+            z-index:-1;
+        }
+        .pass-gate-card,
+        .card,
+        [class*="card"],
+        [class*="container"],
+        section{
+            border-radius:22px !important;
+        }
+        button{
+            transition:transform .2s ease, box-shadow .2s ease, filter .2s ease !important;
+        }
+        button:hover{
+            transform:translateY(-2px);
+            filter:brightness(1.08);
+        }
+        img{
+            border-radius:18px;
+        }
+        ::-webkit-scrollbar{
+            width:10px;
+        }
+        ::-webkit-scrollbar-thumb{
+            border-radius:20px;
+            background:rgba(148,163,184,.35);
+        }
+        h1,h2,h3{
+            letter-spacing:-.02em;
+        }
+        input, textarea, select{
+            border-radius:14px !important;
+        }
+        @media(max-width:700px){
+            body{
+                padding-left:10px !important;
+                padding-right:10px !important;
+            }
+            button{
+                min-height:42px;
+            }
+        }
+
+        /* FMO COMPLETE UI REWORK V2 */
+        :root{
+            --fmo-shadow: 0 20px 60px rgba(0,0,0,.45);
+        }
+
+        body{
+            overflow-x:hidden;
+        }
+
+        .container{
+            max-width:1100px !important;
+            padding:24px !important;
+        }
+
+        .novel-header{
+            position:relative;
+            padding:70px 20px 40px !important;
+            background:
+              linear-gradient(180deg,rgba(15,23,42,.65),transparent);
+            border-radius:35px;
+            margin-bottom:35px;
+        }
+
+        .novel-header::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            border-radius:35px;
+            background:
+              radial-gradient(circle at 50% 0%,rgba(255,121,198,.18),transparent 40%);
+            pointer-events:none;
+        }
+
+        .cover-img{
+            width:220px !important;
+            height:320px !important;
+            border-radius:24px !important;
+            box-shadow:
+              0 25px 60px rgba(0,0,0,.65),
+              0 0 40px rgba(255,121,198,.35) !important;
+            transition:.4s;
+        }
+
+        .cover-img:hover{
+            transform:translateY(-8px) scale(1.02);
+        }
+
+        h1{
+            font-size:34px !important;
+            margin-top:15px !important;
+        }
+
+        .glass-card,
+        .volume-box{
+            background:
+              linear-gradient(145deg,rgba(15,23,42,.82),rgba(5,7,10,.92)) !important;
+            backdrop-filter:blur(16px);
+            border-radius:28px !important;
+            padding:30px !important;
+            box-shadow:var(--fmo-shadow);
+            border:1px solid rgba(255,255,255,.08);
+            margin:35px 0 !important;
+        }
+
+        .glass-card h3,
+        .volume-label{
+            font-size:18px !important;
+            text-transform:uppercase;
+            color:var(--theme-accent);
+            font-weight:bold;
+            text-shadow:0 0 10px var(--theme-glow);
+        }
+
+        .genres .tag{
+            padding:8px 16px !important;
+            border-radius:999px !important;
+            font-size:11px !important;
+        }
+
+        .chapter-grid,
+        .episode-grid{
+            gap:14px !important;
+        }
+
+        .chapter-item,
+        .episode-btn{
+            min-height:48px;
+            border-radius:16px !important;
+            background:
+              linear-gradient(135deg,rgba(30,41,59,.9),rgba(15,23,42,.9)) !important;
+            border:1px solid rgba(255,255,255,.08) !important;
+        }
+
+        .chapter-item:hover,
+        .episode-btn:hover{
+            transform:translateY(-4px) !important;
+        }
+
+        .volume-box{
+            position:relative;
+            overflow:hidden;
+        }
+
+        .volume-box::before{
+            content:"";
+            position:absolute;
+            width:300px;
+            height:300px;
+            right:-100px;
+            top:-100px;
+            background:radial-gradient(circle,rgba(59,130,246,.18),transparent 70%);
+        }
+
+        .banner-container{
+            justify-content:center !important;
+        }
+
+        .section-divider{
+            margin:70px 0 40px !important;
+        }
+
+        .season-tabs{
+            justify-content:center;
+        }
+
+        .season-tab-btn{
+            padding:10px 22px !important;
+        }
+
+        .theater-overlay{
+            backdrop-filter:blur(12px);
+        }
+
+        .pass-gate-card,
+        .ads-card{
+            border-radius:28px !important;
+            box-shadow:0 25px 70px rgba(0,0,0,.65) !important;
+        }
+
+        footer{
+            padding:70px 20px !important;
+        }
+
+        @media(max-width:600px){
+            .container{
+                padding:14px !important;
+            }
+
+            h1{
+                font-size:25px !important;
+            }
+
+            .cover-img{
+                width:170px !important;
+                height:250px !important;
+            }
+
+            .glass-card,
+            .volume-box{
+                padding:20px !important;
+            }
+        }
+
+        /* FMO PREMIUM UPGRADE CSS (NEW) */
+        .fmo-hidden-scroll { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .fmo-animated { opacity: 1; transform: translateY(0); }
+        .fmo-hero-section { position: relative; overflow: hidden; }
+        .fmo-hero-bg { position: absolute; top: -50px; left: -50px; right: -50px; bottom: -50px; background-size: cover; background-position: center; filter: blur(30px); opacity: 0.2; z-index: -1; }
+        .fmo-floating { animation: fmoFloat 4s ease-in-out infinite; }
+        @keyframes fmoFloat { 0% {transform: translateY(0px);} 50% {transform: translateY(-10px);} 100% {transform: translateY(0px);} }
+        .fmo-hero-btn { background: rgba(59, 130, 246, 0.2); border: 1px solid var(--accent-blue); color: var(--accent-blue); padding: 8px 20px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .fmo-hero-btn:hover { background: var(--accent-blue); color: #000; box-shadow: 0 0 15px var(--accent-blue); }
+        .fmo-dash-header { margin-bottom: 25px; }
+        .fmo-dash-header h2 {
+            color: var(--theme-accent);
+            font-size: 24px;
+            margin: 0 0 5px 0;
+            text-shadow: 0 0 15px var(--theme-glow);
+        }
+        .fmo-dash-header p { color: var(--text-dim); margin: 0; font-size: 13px; }
+        .fmo-section-card { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 15px; margin-bottom: 15px; text-align: left; }
+        .fmo-section-card h3 { color: var(--accent-blue); font-size: 14px; margin-top: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+        .fmo-theme-selector { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; }
+        .fmo-theme-selector button { flex: 1; padding: 8px; font-size: 11px; background: #1e293b; border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 8px; cursor: pointer; }
+        .fmo-stats-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .fmo-stats-box div { flex: 1; background: rgba(255,121,198,0.1); border: 1px solid rgba(255,121,198,0.2); border-radius: 12px; padding: 10px; color: var(--pink-glow); text-align: center; }
+        .fmo-stats-box div strong { font-size: 18px; }
+        .fmo-recent-list { margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-main); }
+        .fmo-recent-list li { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .fmo-recent-list li:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        /* Styling Item Bookmark di Dashboard */
+        .fmo-bookmark-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 121, 198, 0.1);
+            border: 1px solid rgba(255, 121, 198, 0.2);
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .fmo-bookmark-item:hover {
+            background: rgba(255, 121, 198, 0.2);
+            border-color: var(--pink-glow);
+        }
+
+        /* Tombol untuk memicu bookmark (Bintang/Bookmark di daftar chapter) */
+        .fmo-bookmark-btn {
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s ease;
+            user-select: none;
+        }
+
+        .fmo-bookmark-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .fmo-search-box input { width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 15px; outline: none; box-sizing: border-box; }
+        .fmo-search-box input:focus { border-color: var(--accent-blue); box-shadow: 0 0 10px rgba(59,130,246,0.2); }
+        .fmo-dashboard { max-height: 90vh; overflow-y: auto; overflow-x: hidden; }
+    </style>
+
+    <style>
+        .fmo-hidden-app{
+            display:none;
+        }
+
+        .fmo-welcome{
+            position:fixed;
+            inset:0;
+            z-index:99998;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:linear-gradient(180deg,#05070a,#101827);
+            padding:15px;
+        }
+
+        .fmo-welcome-card,
+        .fmo-dashboard{
+            width:100%;
+            max-width:500px;
+            text-align:center;
+            background:rgba(15,23,42,.8);
+            backdrop-filter:blur(20px);
+            border:1px solid rgba(255,255,255,.1);
+            border-radius:28px;
+            padding:25px;
+            box-shadow:0 30px 80px #000;
+        }
+
+        .fmo-welcome-cover{
+            width:160px;
+            height:230px;
+            object-fit:cover;
+            border-radius:22px;
+        }
+
+        .fmo-welcome button{
+            background:#ff79c6;
+            border:0;
+            padding:14px 30px;
+            border-radius:999px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .fmo-dashboard{
+            position:fixed;
+            inset:0;
+            margin:auto;
+            height:max-content;
+            z-index:99997;
+
+            border:1px solid var(--accent);
+            box-shadow:0 0 25px var(--glow);
+        }
+
+        .fmo-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:14px;
+        }
+
+        .fmo-grid button{
+            background:#1e293b;
+            color:white;
+            border:1px solid rgba(255,255,255,.1);
+            padding:18px;
+            border-radius:22px;
+            display:flex;
+            flex-direction:column;
+            gap:5px;
+            cursor:pointer;
+        }
+
+        .fmo-grid span{
+            font-weight:bold;
+        }
+
+        .fmo-grid small{
+            color:#94a3b8;
+        }
+
+        .fmo-nav{
+            position:fixed;
+            bottom:15px;
+            left:50%;
+            transform:translateX(-50%);
+            z-index:99990;
+            background:rgba(15,23,42,.9);
+            backdrop-filter:blur(15px);
+            border-radius:25px;
+            padding:8px;
+            display:flex;
+            gap:5px;
+            border:1px solid rgba(255,255,255,.1);
+        }
+
+        .fmo-nav button{
+            background:none;
+            color:white;
+            border:0;
+            padding:8px;
+            font-size:11px;
+        }
+
+        .fmo-nav span{
+            display:block;
+        }
+
+        /* HP */
+        @media(max-width:500px){
+
+            .fmo-welcome{
+                padding:10px;
+            }
+
+            .fmo-welcome-card,
+            .fmo-dashboard{
+                max-width:95%;
+                padding:18px;
+                border-radius:20px;
+            }
+
+            .fmo-welcome-cover{
+                width:120px;
+                height:170px;
+            }
+
+            .fmo-grid{
+                grid-template-columns:1fr;
+                gap:10px;
+            }
+
+            .fmo-grid button{
+                padding:14px;
+                border-radius:16px;
+            }
+
+            .fmo-nav{
+                width:95%;
+                justify-content:space-around;
+            }
+        }
+        </style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+
+<div id="fmoWelcome" class="fmo-welcome">
+    <div class="fmo-welcome-card">
+        <img class="fmo-welcome-cover" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhwjTSLYd6VwJWdGZpf_6gx72QRqR1QbZLrqbtiDdSSAdx7QF3-uJ03jVvJALAu09Gw2ag3U3p8FcGGSzAXNi7hqPtolFFUT2jExaAKXAwK_jRK2yvDt0wRbgnTpOTvk_psCUFKiZYNFXcN/w280-h400/4.jpeg">
+        <h1>Selamat Datang di FMO</h1>
+        <p>Arsip digital Otonari no Tenshi-sama.<br>Simpan perjalanan, novel, anime, manga, dan memori dalam satu tempat.</p>
+        <button onclick="masukFMO()">Mulai Menjelajah</button>
+    </div>
+</div>
+
+<div id="fmoDashboard" class="fmo-dashboard" style="display:none">
+    <div class="fmo-dash-header">
+        <h2>FMO ARCHIVE</h2>
+        <p>Otonari no Tenshi Digital Collection</p>
+    </div>
+
+    <div class="fmo-theme-selector">
+        <button onclick="fmoChangeTheme('cosmic')">Cosmic</button>
+        <button onclick="fmoChangeTheme('midnight')">Midnight</button>
+        <button onclick="fmoChangeTheme('amoled')">AMOLED</button>
+        <button onclick="fmoChangeTheme('default')">Normal</button>
+    </div>
+
+    <div class="fmo-stats-box">
+        <div><strong id="stat-read">0</strong><br><small>Read</small></div>
+        <div><strong id="stat-watch">0</strong><br><small>Watch</small></div>
+        <div><strong id="stat-mem">0</strong><br><small>Memory</small></div>
+    </div>
+
+    <div class="fmo-search-box">
+        <input type="text" id="fmoSearchInput" placeholder="Cari chapter, art, atau arsip..." onkeyup="fmoSearch()">
+        <div id="fmoSearchResults"></div>
+    </div>
+
+    <div class="fmo-section-card" id="fmoContinueReading" style="display:none;">
+        <h3>Terakhir Dibaca</h3>
+        <div id="fmoContinueContent"></div>
+    </div>
+
+    <div class="fmo-section-card">
+        <h3>Bookmark Saya</h3>
+        <div id="fmoBookmarkList">
+            <small style="color:var(--text-dim)">Belum ada bookmark</small>
+        </div>
+    </div>
+
+    <div class="fmo-section-card">
+        <h3>UPDATE TERBARU</h3>
+        <ul class="fmo-recent-list">
+            <li>Volume 12 Chapter 9 (Novel)</li>
+            <li>Chapter Ekstra Vol 11 (Novel)</li>
+            <li>Koleksi Foto Kebersamaan (Memory)</li>
+            <li>Refleksi Perjalanan Sanzs (Memory)</li>
+        </ul>
+    </div>
+
+    <h3 style="margin-top:25px; color:var(--text-dim); font-size:12px;">QUICK MENU APP</h3>
+    <div class="fmo-grid">
+        <button onclick="bukaFMO('novel')"><span>Light Novel</span><small>Semua Volume</small></button>
+        <button onclick="bukaFMO('anime')"><span>Anime</span><small>Season & Episode</small></button>
+        <button onclick="bukaFMO('manga')"><span>Manga</span><small>Chapter</small></button>
+        <button onclick="bukaFMO('memory')"><span>Memory</span><small>Koleksi Kenangan</small></button>
+        <button onclick="bukaFMO('all')"><span>Semua Konten</span><small>Gabungan Arsip</small></button>
+    </div>
+</div>
+<nav id="fmoNav" class="fmo-nav" style="display:none">
+    <button onclick="scrollFMO('top')">Dashboard</button>
+    <button onclick="bukaFMO('novel')">Novel</button>
+    <button onclick="bukaFMO('anime')">Anime</button>
+    <button onclick="bukaFMO('manga')">Manga</button>
+    <button onclick="bukaFMO('all')">Semua</button>
+</nav>
+
+
+<div id="passwordGateOverlay" class="pass-gate-overlay">
+    <div id="normalGateCard" class="pass-gate-card">
+        <div style="font-size: 35px; margin-bottom: 5px;"></div>
+        <h3 class="pass-gate-title">FRYMEDIA ACCESS CONTROL</h3>
+
+        <div class="pass-gate-notice">
+            <strong>PEMBERITAHUAN & PERNYATAAN RESMI:</strong><br>
+            Web ini merupakan <strong>Web Arsip Pribadi Internal</strong> yang dibuat khusus sebagai ruang baca digital bagi saya pribadi serta teman-teman terdekat dalam jaringan internal kami.
+            <br><br>
+            <strong>Alasan Pembatasan:</strong> Demi menjaga privasi sirkulasi circle, mencegah penyalahgunaan data oleh pihak luar, serta sebagai wujud kepatuhan untuk menghormati hak publikasi komersial penerbit resmi agar proyek hobi ini tetap aman.
+            <br><br>
+            Kami memohon maaf yang sebesar-besarnya kepada pengunjung umum atau pihak luar apabila kenyamanan akses Anda terganggu akibat proteksi ketat ini. Terima kasih atas pengertiannya!
+        </div>
+
+        <div class="pass-gate-input-wrapper">
+            <input type="password" id="gatePasswordInput" class="pass-gate-input" placeholder="Masukkan Sandi Rahasia Markas...">
+            <button type="button" id="togglePasswordBtn" class="pass-gate-toggle-v" onclick="togglePasswordVisibility()"></button>
+        </div>
+        <button class="pass-gate-btn" onclick="verifikasiSandiGerbang()">Buka Akses Markas</button>
+    </div>
+
+    <div id="errorGateCard" class="pass-gate-card error-card" style="display: none;">
+        <div style="font-size: 45px; margin-bottom: 10px;"></div>
+        <h3 class="pass-gate-title">AKSES DITOLAK!</h3>
+
+        <div class="pass-gate-notice" style="background: rgba(220, 38, 38, 0.05); border-color: rgba(220, 38, 38, 0.2); text-align: center;">
+            <strong>Sandi Rahasia Salah!</strong><br><br>
+            Anda tidak memiliki izin yang sah untuk memasuki markas ataupun menggunakan fasilitas internal FryMedia Official.
+        </div>
+
+        <div class="error-countdown-text">
+            Meninggalkan markas dalam <strong id="kickCountdown">3</strong> detik...
+        </div>
+    </div>
+</div>
+
+<div id="fmo-content" class="container fmo-hidden-app">
+
+    <header class="novel-header fmo-hero-section">
+        <div class="fmo-hero-bg" style="background-image: url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhwjTSLYd6VwJWdGZpf_6gx72QRqR1QbZLrqbtiDdSSAdx7QF3-uJ03jVvJALAu09Gw2ag3U3p8FcGGSzAXNi7hqPtolFFUT2jExaAKXAwK_jRK2yvDt0wRbgnTpOTvk_psCUFKiZYNFXcN/w280-h400/4.jpeg');"></div>
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhwjTSLYd6VwJWdGZpf_6gx72QRqR1QbZLrqbtiDdSSAdx7QF3-uJ03jVvJALAu09Gw2ag3U3p8FcGGSzAXNi7hqPtolFFUT2jExaAKXAwK_jRK2yvDt0wRbgnTpOTvk_psCUFKiZYNFXcN/w280-h400/4.jpeg" alt="Cover" class="cover-img fmo-floating">
+
+        <h1>Otonari no Tenshi-sama</h1>
+
+        <div class="staff-info">
+            Author: <b>Saekisan</b> &nbsp;•&nbsp; Illustrator: <b>Hanekoto</b>
+        </div>
+
+        <div class="genres">
+            <span class="tag">Romance</span>
+            <span class="tag">Comedy</span>
+            <span class="tag">School Life</span>
+            <span class="tag">Slice of Life</span>
+        </div>
+
+        <div style="margin-top:15px; margin-bottom: 25px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button class="fmo-hero-btn" onclick="bukaFMO('novel')">Baca Novel</button>
+            <button class="fmo-hero-btn" onclick="bukaFMO('anime')">Nonton Anime</button>
+            <button class="fmo-hero-btn" onclick="bukaFMO('manga')">Baca Manga</button>
+        </div>
+
+        <div class="seiyuu-info">
+            <span style="display: block; margin-bottom: 12px; font-weight: 900; color: var(--accent-blue); font-size: 11px; letter-spacing: 1px;">CAST SEIYYU (PENGISI SUARA UTAMA)</span>
+            <div style="display: flex; justify-content: space-around; gap: 10px; flex-wrap: wrap;">
+
+                <div style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); flex: 1 1 calc(50% - 10px); min-width: 140px; box-sizing: border-box;">
+                    <img src="https://myanimelist.net/images/voiceactors/3/74502.jpg" alt="Taito Ban" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--accent-blue); background: #2a2a2a; flex-shrink: 0;" onerror="this.src='https://ui-avatars.com/api/?name=Taito+Ban&background=1e293b&color=3b82f6'">
+                    <div style="text-align: left; font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Amane: <span style="color: var(--text-main); font-weight: bold; display: block;">Taito Ban</span></div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); flex: 1 1 calc(50% - 10px); min-width: 140px; box-sizing: border-box;">
+                    <img src="https://myanimelist.net/images/voiceactors/1/84477.jpg" alt="Manaka Iwami" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--pink-glow); background: #2a2a2a; flex-shrink: 0;" onerror="this.src='https://ui-avatars.com/api/?name=Manaka+Iwami&background=1e293b&color=ff79c6'">
+                    <div style="text-align: left; font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Mahiru: <span style="color: var(--pink-glow); font-weight: bold; display: block;">Manaka Iwami</span></div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); flex: 1 1 calc(50% - 10px); min-width: 140px; box-sizing: border-box;">
+                    <img src="https://cdn.myanimelist.net/r/84x124/images/voiceactors/2/87686.jpg?s=f2a784942224db6197e2b94adc2f003b" alt="Taku Yashiro" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid #e2e8f0; background: #2a2a2a; flex-shrink: 0;" onerror="this.src='https://ui-avatars.com/api/?name=Takuya+Eguchi&background=1e293b&color=e2e8f0'">
+                    <div style="text-align: left; font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Itsuki: <span style="color: var(--text-main); font-weight: bold; display: block;">Taku Yashiro</span></div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); flex: 1 1 calc(50% - 10px); min-width: 140px; box-sizing: border-box;">
+                    <img src="https://myanimelist.net/images/voiceactors/2/65614.jpg" alt="Haruka Shiraishi" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid #f472b6; background: #2a2a2a; flex-shrink: 0;" onerror="this.src='https://ui-avatars.com/api/?name=Haruka+Shiraishi&background=1e293b&color=f472b6'">
+                    <div style="text-align: left; font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Chitose: <span style="color: #f472b6; font-weight: bold; display: block;">Haruka Shiraishi</span></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="glass-card">
+        <h3 style="color: var(--pink-glow); margin-top: 0; font-size: 16px;">SINOPSIS</h3>
+        <div class="synopsis-text">Tetangga Amane Fujimiya di apartemen tempat tinggalnya adalah malaikat cantik nomor satu di sekolah: Sosok luar biasa dan dengan tingkat kecantikan yang hanya bisa digambarkan sebagai malaikat - Mahiru Shiina. Sedangkan Amane, hanyalah seorang murid biasa yang tidak menonjol, adalah tetangganya, tapi sampai sekarang, mereka tidak pernah berinteraksi satu sama lain. Setelah kuyup di tengah hujan:
+
+"Aku mengembalikan apa yang aku pinjam. Ngomong-ngomong, bersihkan kamarmu. Itu kotor"
+"Itu bukan urusanmu."
+Hubungan dengan malaikat berlidah tajam pun dimulai, Bermula dari meminjamkan payung. Dari terkena demam dan meminta seseorang merawatmu, membuat makanan untuk seseorang karena dia mengabaikan kesehatannya, hingga bekerja bersama (membersihkan kamar)...</div>
+    </section>
+
+    <section id="memory-section" class="glass-card" style="border: 1px solid rgba(255, 121, 198, 0.3); box-shadow: 0 0 15px rgba(255, 121, 198, 0.1); margin: 25px 0;">
+
+        <h3 style="color: var(--pink-glow); margin-top: 0; font-size: 16px; text-align: left;">
+            BAB SPESIAL: CURAHAN HATI & MEMORI SANZS
+        </h3>
+
+        <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 20px; font-style: italic; line-height: 1.5; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 10px;">
+            PERINGATAN: Berisi catatan isi hati, opini, & koleksi memori digital sanzs. Siapkan mental anda!
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+
+            <a href="fmo-foto-memori.html" class="chapter-item" style="border: 1px solid var(--pink-glow); justify-content: center; font-weight: bold; background: rgba(255, 121, 198, 0.15); color: var(--text-main); padding: 14px; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255, 121, 198, 0.25)';" onmouseout="this.style.background='rgba(255, 121, 198, 0.15)';">
+                Koleksi Foto Kebersamaan: Gw & Malaikat Mungil
+            </a>
+
+            <a href="fmo-penunggu-s3.html" class="chapter-item" style="border: 1px solid var(--pink-glow); justify-content: center; font-weight: bold; background: rgba(255, 121, 198, 0.15); color: var(--text-main); padding: 14px; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255, 121, 198, 0.25)';" onmouseout="this.style.background='rgba(255, 121, 198, 0.15)';">
+                Penungguan S3: kisah dan istrinya Sanzs
+            </a>
+
+            <a href="refleksi-sanzs.html" class="chapter-item" style="border: 1px solid var(--pink-glow); justify-content: center; font-weight: bold; background: rgba(255, 121, 198, 0.15); color: var(--text-main); padding: 14px; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255, 121, 198, 0.25)';" onmouseout="this.style.background='rgba(255, 121, 198, 0.15)';">
+                Catatan Hati: Refleksi Perjalanan Sanzs
+            </a>
+
+            <a href="fmo-curhatan-sanzs.html" class="chapter-item" style="border: 1px solid #4ea8de; justify-content: center; font-weight: normal; background: rgba(78, 168, 222, 0.15); color: var(--text-main); padding: 14px; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='rgba(78, 168, 222, 0.25)';" onmouseout="this.style.background='rgba(78, 168, 222, 0.15)';">
+                Surat untuk Malaikat Mungil (Mahiru Shiina)
+            </a>
+
+            <a href="fmo-opini-anime.html" class="chapter-item" style="border: 1px solid #4ea8de; justify-content: center; font-weight: normal; background: rgba(78, 168, 222, 0.15); color: var(--text-main); padding: 14px; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='rgba(78, 168, 222, 0.25)';" onmouseout="this.style.background='rgba(78, 168, 222, 0.15)';">
+                Opini Pribadi: Otonari no Tenshi S1 & S2
+            </a>
+
+        </div>
+    </section>
+
+
+    <section id="manga-section" class="glass-card" style="border: 1px solid rgba(59, 130, 246, 0.35); box-shadow: 0 0 15px rgba(59, 130, 246, 0.12); margin: 25px 0;">
+        <h3 style="color: var(--accent-blue); margin-top: 0; font-size: 16px;">
+            KOLEKSI MANGA RESMI
+        </h3>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:15px;">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhwjTSLYd6VwJWdGZpf_6gx72QRqR1QbZLrqbtiDdSSAdx7QF3-uJ03jVvJALAu09Gw2ag3U3p8FcGGSzAXNi7hqPtolFFUT2jExaAKXAwK_jRK2yvDt0wRbgnTpOTvk_psCUFKiZYNFXcN/w280-h400/4.jpeg"
+                 alt="Poster Manga"
+                 style="width:180px; border-radius:12px; border:2px solid var(--accent-blue); box-shadow:0 0 20px rgba(59,130,246,.3);">
+
+            <div style="font-size:18px; font-weight:bold; color:var(--text-main); text-align:center;">
+                Otonari no Tenshi-sama (Manga)
+            </div>
+
+            <a href="fmo-manga.html"
+               class="chapter-item"
+               style="max-width:320px; width:100%; justify-content:center; border:1px solid var(--accent-blue); background:rgba(59,130,246,.15); font-weight:bold;">
+                Buka Halaman Manga
+            </a>
+        </div>
+    </section>
+
+    <section id="anime-section" class="glass-card video-card">
+        <h3 style="color: var(--accent-blue); margin-top: 0; font-size: 16px;">STREAMING VERSI ANIME</h3>
+
+        <div style="background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.25); border-left: 4px solid #dc2626; padding: 12px 15px; border-radius: 8px; margin-bottom: 20px; font-size: 12px; color: #f87171; line-height: 1.5; text-align: left;">
+            <strong style="color: #ef4444; display: block; margin-bottom: 4px; font-size: 13px;">PERMOHONAN MAAF & PENGUMUMAN PENTING:</strong>
+            Kami dari <b>FryMediaOfficial</b> menegaskan bahwa kami <strong>TIDAK PERNAH DAN TIDAK AKAN PERNAH</strong> menerima atau bekerja sama dengan pihak iklan judi online (judol) maupun situs sejenisnya.
+            <br><br>
+            Jika Anda menemukan iklan pop-up judi saat memutar video, hal tersebut <b>murni berasal dari server pihak ketiga (hosting video/embed player)</b> tempat kami mengambil sumber data video, and sepenuhnya di luar kendali sistem kami.
+            <br><br>
+            <span style="color: var(--text-main);"><b>Tips Nonton Nyaran Tanpa Gangguan:</b> Kami sangat menyarankan Anda menggunakan aplikasi <b>Brave Browser</b> atau mengaktifkan fitur <b>Private DNS (dns.adguard.com)</b> di pengaturan perangkat Anda untuk memblokir seluruh iklan judi tersebut secara otomatis. Terima kasih!</span>
+        </div>
+        <div style="background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(59, 130, 246, 0.2); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 12px; color: #cbd5e1; line-height: 1.6;">
+    <strong style="color: var(--accent-blue);">PANDUAN NONTON NYAMAN (WAJIB BACA!):</strong>
+
+    <div style="margin-top: 10px;">
+        <b>1. Cara Nonton Lancar (Server 1, 2, & 4):</b>
+        <ul style="padding-left: 20px; margin: 5px 0 15px 0;">
+            <li><b>Opsi A (Paling Gampang):</b> Download & gunakan <b>Brave Browser</b>. Iklan bakal keblokir otomatis tanpa setting apa-apa!</li>
+            <li><b>Opsi B (DNS):</b> Buka Pengaturan HP > Koneksi > DNS Pribadi > Masukkan: <code>dns.adguard.com</code> > Simpan.</li>
+        </ul>
+    </div>
+
+    <div>
+        <b>2. Cara Mengaktifkan Server 3 (Premium) di HP:</b>
+        <p style="margin: 5px 0;">Khusus buat Server 3, wajib pakai Mode Desktop agar video muncul:</p>
+        <ol style="padding-left: 20px; margin: 5px 0;">
+            <li>Buka situs ini di <b>Google Chrome</b> HP kamu.</li>
+            <li>Klik <b>titik tiga</b> di pojok kanan atas browser.</li>
+            <li>Centang kotak <b>"Situs Desktop" (Desktop Site)</b>.</li>
+            <li>Halaman akan <i>refresh</i> otomatis, dan Server 3 siap dipakai!</li>
+        </ol>
+    </div>
+        </div>
+
+        <div class="season-tabs">
+            <button id="btn-s1" class="season-tab-btn active" onclick="gantiSeason(1)">SEASON 1</button>
+            <button id="btn-s2" class="season-tab-btn" onclick="gantiSeason(2)">SEASON 2</button>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 5px;">Pilih Episode (Mode Bioskop):</div>
+        <div id="grid-episode" class="episode-grid"></div>
+    </section>
+
+    <div id="novel-section" class="section-divider">
+        <div class="section-divider-text">Light Novel Archive</div>
+    </div>
+    <div class="volume-box">
+        <div class="banner-container">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhwjTSLYd6VwJWdGZpf_6gx72QRqR1QbZLrqbtiDdSSAdx7QF3-uJ03jVvJALAu09Gw2ag3U3p8FcGGSzAXNi7hqPtolFFUT2jExaAKXAwK_jRK2yvDt0wRbgnTpOTvk_psCUFKiZYNFXcN/w280-h400/4.jpeg" alt="Vol 1" class="cover-img">
+        </div>
+        <div class="volume-label">VOLUME 01</div>
+        <div class="chapter-grid">
+            <a href="fmo-art01.html" class="chapter-item art-item">V1 - Koleksi Ilustrasi <span></span></a>
+            <a href="fmo-ch01.html" class="chapter-item">V1 - Chapter 01 <span></span></a>
+            <a href="fmo-ch02.html" class="chapter-item">V1 - Chapter 02 <span></span></a>
+            <a href="fmo-ch03.html" class="chapter-item">V1 - Chapter 03 <span></span></a>
+            <a href="fmo-ch04.html" class="chapter-item">V1 - Chapter 04 <span></span></a>
+            <a href="fmo-ch05.html" class="chapter-item">V1 - Chapter 05 <span></span></a>
+            <a href="fmo-ch06.html" class="chapter-item">V1 - Chapter 06 <span></span></a>
+            <a href="fmo-ch07.html" class="chapter-item">V1 - Chapter 07 <span></span></a>
+            <a href="fmo-ch08.html" class="chapter-item">V1 - Chapter 08 <span></span></a>
+            <a href="fmo-ch09.html" class="chapter-item">V1 - Chapter 09 <span></span></a>
+            <a href="fmo-ch10.html" class="chapter-item">V1 - Chapter 10 <span></span></a>
+            <a href="fmo-ch11.html" class="chapter-item">V1 - Chapter 11 <span></span></a>
+            <a href="fmo-ch12.html" class="chapter-item">V1 - Chapter 12 <span></span></a>
+            <a href="fmo-ch13.html" class="chapter-item">V1 - Chapter 13 <span></span></a>
+            <a href="fmo-ch14.html" class="chapter-item">V1 - Chapter 14 <span></span></a>
+            <a href="fmo-pntp01.html" class="chapter-item art-item">V1 - Kata Penutup <span></span></a>
+            <a href="fmo-ss01.html" class="chapter-item art-item">V1 - ss 1 <span></span></a>
+            <a href="fmo-ss02.html" class="chapter-item art-item">V1 - ss 2 <span></span></a>
+            <a href="fmo-ss03.html" class="chapter-item art-item">V1 - ss 3 <span></span></a>
+            <a href="fmo-ss04.html" class="chapter-item art-item">V1 - ss 4 <span></span></a>
+            <a href="fmo-ss05.html" class="chapter-item art-item">V1 - ss 5 <span></span></a>
+            <a href="fmo-ss06.html" class="chapter-item art-item">V1 - ss 6 <span></span></a>
+        </div>
+    </div>
+
+    <div class="volume-box">
+        <div class="banner-container">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj_cV98QLOy6sG0CAL42r3U6PKv60OzhL_LtfbW0W5rIzLfjoZD0Vat23-LIutGbK06NQauw1PH8PvWhY4OKc5Ujk1sgaaVd6I9Dr_OCMRX05WicsA9pAtUVqXGPuHglGCYxn6-iZKYag_R/w448-h640/1.jpg" class="cover-img">
+        </div>
+        <div class="volume-label">VOLUME 02</div>
+        <div class="chapter-grid">
+            <a href="fmo-art01-2.html" class="chapter-item art-item">V2 - Koleksi Ilustrasi <span></span></a>
+            <a href="fmo-ch01-2.html" class="chapter-item">V2 - Chapter 01 <span></span></a>
+            <a href="fmo-ch02-2.html" class="chapter-item">V2 - Chapter 02 <span></span></a>
+            <a href="fmo-ch03-2.html" class="chapter-item">V2 - Chapter 03 <span></span></a>
+            <a href="fmo-ch04-2.html" class="chapter-item">V2 - Chapter 04 <span></span></a>
+            <a href="fmo-ch05-2.html" class="chapter-item">V2 - Chapter 05 <span></span></a>
+            <a href="fmo-ch06-2.html" class="chapter-item">V2 - Chapter 06 <span></span></a>
+            <a href="fmo-ch07-2.html" class="chapter-item">V2 - Chapter 07 <span></span></a>
+            <a href="fmo-ch08-2.html" class="chapter-item">V2 - Chapter 08 <span></span></a>
+            <a href="fmo-ch09-2.html" class="chapter-item">V2 - Chapter 09 <span></span></a>
+            <a href="fmo-ch10-2.html" class="chapter-item">V2 - Chapter 10 <span></span></a>
+            <a href="fmo-eks01-2.html" class="chapter-item art-item">V2 - Ektra Story <span></span></a>
+            <a href="fmo-pntp01.html" class="chapter-item art-item">V2 - Kata Penutup <span></span></a>
+            <a href="fmo-ss01-2.html" class="chapter-item art-item">V2 - ss 1 <span></span></a>
+            <a href="fmo-ss02-2.html" class="chapter-item art-item">V2 - ss 2 <span></span></a>
+            <a href="fmo-ss03-2.html" class="chapter-item art-item">V2 - ss 3 <span></span></a>
+            <a href="fmo-ss04-2.html" class="chapter-item art-item">V2 - ss 4 <span></span></a>
+        </div>
+    </div>
+
+    <section class="glass-card" style="border: 1px solid rgba(59, 130, 246, 0.2); border-left: 4px solid var(--accent-blue); margin-top: 50px;">
+        <h3 style="color: var(--accent-blue); margin-top: 0; font-size: 15px; letter-spacing: 1px;">
+            KREDIT & KONTRIBUSI SITUS
+        </h3>
+
+        <div style="font-size: 12px; line-height: 1.8; color: var(--text-dim);">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                <div style="width: 55px; height: 55px; border-radius: 50%; border: 2px solid var(--pink-glow); overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); flex-shrink: 0; box-shadow: 0 0 10px var(--pink-glow);">
+                    <img src="IMG_20260423_193936.png" alt="S.Fryan" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentNode.insertAdjacentHTML('beforeend', '<span style=\'font-size:10px; color:var(--text-dim); text-align:center; padding:2px;\'>FOTO</span>')">
+                </div>
+                <div>
+                    <strong style="color: var(--text-main); display: block; margin-bottom: 2px;">Pendiri & Pengembang Website:</strong>
+                    <span style="color: var(--pink-glow); font-weight: bold; font-size: 14px;">S.Fryan</span> (FryMediaOfficial)
+                </div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <strong style="color: var(--text-main);">Penyedia Streaming Anime:</strong>
+                <ul style="margin: 5px 0 0 0; padding-left: 20px; list-style-type: disc;">
+                    <li><span style="color: var(--text-main);">Samehadaku</span></li>
+                    <li><span style="color: var(--text-main);">Otakudesu</span></li>
+                    <li><span style="color: var(--text-main);">Winbutv</span></li>
+                    <li>Dan beberapa sumber multimedia internal lainnya...</li>
+                </ul>
+            </div>
+
+            <div>
+                <strong style="color: var(--text-main);">Sumber Terjemahan Light Novel (LN):</strong>
+                <ul style="margin: 5px 0 0 0; padding-left: 20px; list-style-type: disc;">
+                    <li><span style="color: var(--text-main);">Kaito Novel</span></li>
+                    <li>Arsip koleksi pribadi Sanzs</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 11px; color: var(--text-dim); font-style: italic; text-align: center;">
+            "Terima kasih yang sebesar-besarnya kepada seluruh pihak dan situs pihak ketiga di atas yang telah membantu menyediakan konten berkualitas, sehingga proyek hobi pribadi ini bisa berjalan lancar!"
+        </div>
+    </section>
+    <footer>
+        &copy; 2026 FRYMEDIAOFFICIAL | DEVELOPED BY S.FRYAN<br>
+        <span style="font-size: 9px; color: #334155; margin-top: 5px; display: block;">100% Handcrafted Code for Personal Archive</span>
+    </footer>
+</div>
+
+<div id="theaterLayer" class="theater-overlay">
+    <div class="theater-container">
+        <h2 id="theaterTitle" style="color: var(--pink-glow); font-size: 18px; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255,121,198,0.3);">Otonari no Tenshi-sama - Season 1 Eps 01</h2>
+
+        <div style="margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="btn-server1" class="season-tab-btn active" onclick="gantiServer(1)">Server 1 Utama</button>
+            <button id="btn-server2" class="season-tab-btn" onclick="gantiServer(2)">Server 2 Alternatif</button>
+            <button id="btn-server3" class="season-tab-btn" onclick="gantiServer(3)">Server 3 Premium</button>
+            <button id="btn-server4" class="season-tab-btn" onclick="gantiServer(4)">Server 4 Cadangan</button>
+        </div>
+
+        <div class="theater-player">
+            <iframe id="theaterIframe" src="" allowfullscreen scrolling="no" frameborder="0" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+        </div>
+        <div class="theater-controls">
+            <div id="theaterNavButtons">
+                <button class="control-btn" onclick="pindahEps(-1)">Prev Eps</button>
+                <button class="control-btn" onclick="pindahEps(1)">Next Eps</button>
+            </div>
+            <button class="control-btn close-btn" onclick="tutupPlayer()">Keluar Bioskop</button>
+        </div>
+    </div>
+</div>
+<div id="adsOverlay" class="ads-overlay">
+    <div class="ads-card">
+        <button class="ads-close" onclick="tutupIklan()">x</button>
+        <div class="ads-content">
+            <img src="IMG_20260517_142156.png" alt="Promosi FryMedia" class="ads-media-img">
+            <div class="ads-body">
+                <span class="ads-tag">FRYMEDIA OFFICIAL PROMO</span>
+                <h4 class="ads-title">Project Animasi & Digital Cetar!</h4>
+                <p class="ads-desc">Dapatkan aset digital premium dan tonton karya animasi original terbaik langsung dari studio FryMedia Official dengan harga khusus anak tongkrongan!</p>
+                <a href="https://frymediaofficial.github.io/portofolio/" target="_blank" class="ads-btn" onclick="tutupIklan()">Cek Produk Sekarang!</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="videoAdGateOverlay" class="ads-overlay" style="z-index: 10001; opacity: 0; pointer-events: none; display: none;">
+    <div class="ads-card" style="border-color: var(--accent-blue); box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);">
+        <div class="ads-content">
+            <div style="position: relative; width: 100%; height: 240px; background: #000; overflow: hidden;">
+                <div id="adGateVideo"></div>
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10;"></div>
+                <button id="adUnmuteBtn" style="position: absolute; top: 10px; right: 10px; z-index: 20; background: rgba(0,0,0,0.7); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 5px 10px; font-size: 11px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                    Nyalakan Suara
+                </button>
+            </div>
+            <div class="ads-body">
+                <span class="ads-tag" style="background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); border-color: rgba(59, 130, 246, 0.3);">FRYMEDIA STREAMING GATE</span>
+                <h4 class="ads-title">Sponsor Resmi FryMediaOfficial</h4>
+                <p class="ads-desc" style="font-size: 11px;">Iklan video promosi internal ini membantu studio kami tetap berkembang. Sisa waktu menonton iklan: <strong id="adCountdown" style="color: var(--accent-blue); font-size: 13px;">5</strong> detik.</p>
+                <button id="skipAdBtn" class="ads-btn" style="width: 100%; background: #475569; color: #94a3b8; cursor: not-allowed; display: block;" onclick="lewatiIklanDanNonton()" disabled>Tonton Iklan Dulu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="database.js"></script>
+
+<script>
+    let currentSeason = 1;
+    let currentGlobalIdx = 0;
+    let youtubePlayerReady = false;
+    let targetEpisodeIdx = 0;
+    let adTimer = null;
+    let currentServer = 1;
+
+    function togglePasswordVisibility() {
+        const inputSandi = document.getElementById('gatePasswordInput');
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+
+        if (inputSandi.type === "password") {
+            inputSandi.type = "text";
+            toggleBtn.innerText = "";
+        } else {
+            inputSandi.type = "password";
+            toggleBtn.innerText = "";
+        }
+    }
+
+    const HASH_RAHASIA = "26759d3886bbfbc613bf7817f4bec691a9be7879bf26db20413307a6b4cbc407";
+
+    async function verifikasiSandiGerbang() {
+        const inputSandi = document.getElementById('gatePasswordInput').value.trim();
+        const msgBuffer = new TextEncoder().encode(inputSandi);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+                if (hashHex === HASH_RAHASIA) {
+            sessionStorage.setItem("frymedia_akses", "disetujui");
+            const gerbang = document.getElementById('passwordGateOverlay');
+            if (gerbang) gerbang.style.display = 'none';
+
+            if (typeof bukaAuth === "function") {
+                bukaAuth();
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+
+            setTimeout(() => {
+                const ads = document.getElementById('adsOverlay');
+                if (ads) {
+                    ads.classList.add('show');
+                }
+            }, 1000);
+        } else {
+
+            document.getElementById('normalGateCard').style.display = 'none';
+            document.getElementById('errorGateCard').style.display = 'block';
+
+            let kickTime = 3;
+            const cdEl = document.getElementById('kickCountdown');
+
+            const kickTimer = setInterval(() => {
+                kickTime--;
+                if (cdEl) cdEl.textContent = kickTime;
+
+                if (kickTime <= 0) {
+                    clearInterval(kickTimer);
+                    window.location.href = "https://google.com";
+                }
+            }, 1000);
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (sessionStorage.getItem("frymedia_akses") === "disetujui") {
+            const gerbang = document.getElementById('passwordGateOverlay');
+            if (gerbang) gerbang.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        } else {
+            document.body.style.overflow = 'hidden';
+        }
+
+        document.getElementById('gatePasswordInput').addEventListener('keypress', async function(e) {
+            if (e.key === 'Enter') {
+                await verifikasiSandiGerbang();
+            }
+        });
+    });
+
+    function renderEpisodes(seasonNum) {
+        currentSeason = seasonNum;
+        const grid = document.getElementById('grid-episode');
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        if (typeof databaseAnime === 'undefined') {
+            return;
+        }
+
+        const dataSeason = seasonNum === 1 ? databaseAnime.season1PV : databaseAnime.season2PV;
+        if (dataSeason) {
+            let pvConfigs = [];
+            if (seasonNum === 1) {
+                pvConfigs = [
+                    { key: 'teaser', label: 'Teaser PV', bg: 'rgba(255, 121, 198, 0.15)', border: 'var(--pink-glow)', color: 'var(--pink-glow)' },
+                    { key: 'mainPV', label: 'Main PV', bg: 'rgba(59, 130, 246, 0.15)', border: 'var(--accent-blue)', color: 'var(--accent-blue)' },
+                    { key: 'broadcastEve', label: 'Broadcast Eve PV', bg: 'rgba(16, 185, 129, 0.15)', border: '#10b981', color: '#10b981' }
+                ];
+            } else if (seasonNum === 2) {
+                pvConfigs = [
+                    { key: 'productionDecision', label: 'Production Decision', bg: 'rgba(245, 158, 11, 0.15)', border: '#f59e0b', color: '#f59e0b' },
+                    { key: 'teaserS2', label: '1st PV (Teaser)', bg: 'rgba(139, 92, 246, 0.15)', border: '#8b5cf6', color: '#8b5cf6' },
+                    { key: 'characterS2', label: '2nd PV (Karakter)', bg: 'rgba(236, 72, 153, 0.15)', border: '#ec4899', color: '#ec4899' },
+                    { key: 'mainPVS2', label: 'Main PV S2', bg: 'rgba(239, 68, 68, 0.15)', border: '#ef4444', color: '#ef4444' }
+                ];
+            }
+
+            pvConfigs.forEach(pv => {
+                if (dataSeason[pv.key]) {
+                    const btnPV = document.createElement('button');
+                    btnPV.className = 'episode-btn';
+                    btnPV.style.background = pv.bg;
+                    btnPV.style.borderColor = pv.border;
+                    btnPV.style.color = pv.color;
+                    btnPV.innerText = pv.label;
+                    btnPV.onclick = () => bukaPlayerPV(dataSeason[pv.key], pv.label.replace(/^[^\s]+\s/, ''));
+                    grid.appendChild(btnPV);
+                }
+            });
+        }
+
+        const listEps = seasonNum === 1 ? databaseAnime.season1 : databaseAnime.season2;
+
+        listEps.forEach((epsObj, index) => {
+            const globalIndex = seasonNum === 1 ? index : index + 12;
+            const btn = document.createElement('button');
+            btn.className = 'episode-btn';
+            btn.innerText = `Eps ${String(index + 1).padStart(2, '0')}`;
+            btn.onclick = () => bukaPlayer(globalIndex);
+            grid.appendChild(btn);
+        });
+    }
+
+    function bukaPlayerPV(linkYouTube, tipe) {
+        document.getElementById('theaterIframe').src = linkYouTube;
+        document.getElementById('theaterTitle').innerText = `Otonari no Tenshi-sama - Season ${currentSeason} (${tipe})`;
+
+        const navButtons = document.getElementById('theaterNavButtons');
+        if (navButtons) navButtons.style.display = 'none';
+
+        const totalServers = 4;
+        for (let i = 1; i <= totalServers; i++) {
+            const btnServer = document.getElementById(`btn-server${i}`);
+            if (btnServer) btnServer.style.display = 'none';
+        }
+
+        document.getElementById('theaterLayer').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function gantiSeason(seasonNum) {
+        document.getElementById('btn-s1').classList.toggle('active', seasonNum === 1);
+        document.getElementById('btn-s2').classList.toggle('active', seasonNum === 2);
+        renderEpisodes(seasonNum);
+    }
+
+    function gantiServer(serverNum) {
+        currentServer = serverNum;
+        const totalServers = 4;
+        for (let i = 1; i <= totalServers; i++) {
+            const btn = document.getElementById(`btn-server${i}`);
+            if (btn) btn.classList.toggle('active', serverNum === i);
+        }
+
+        const semuaEps = [...databaseAnime.season1, ...databaseAnime.season2];
+        const epsData = semuaEps[currentGlobalIdx];
+
+        const linkVideo = epsData[`server${serverNum}`];
+        document.getElementById('theaterIframe').src = linkVideo || '';
+    }
+
+    function bukaPlayer(globalIndex) {
+    if (typeof databaseAnime === 'undefined') {
+        alert("Database video belum siap atau file database.js tidak ditemukan!");
+        return;
+    }
+
+    const semuaEps = [...databaseAnime.season1, ...databaseAnime.season2];
+
+    if (globalIndex >= 0 && globalIndex < semuaEps.length) {
+        const epsData = semuaEps[globalIndex];
+
+        if (epsData.server1.startsWith("LINK_EMBED_")) {
+            alert("Episode belum tersedia, mohon ditunggu ya!");
+            return;
+        }
+
+        let season = globalIndex < databaseAnime.season1.length ? 1 : 2;
+        let episode = globalIndex < databaseAnime.season1.length
+            ? globalIndex + 1
+            : globalIndex - databaseAnime.season1.length + 1;
+
+        window.location.href = `player.html?s=${season}&e=${episode}`;
+    }
+}
+
+    function tutupPlayer() {
+        document.getElementById('theaterIframe').src = "";
+        document.getElementById('theaterLayer').style.display = 'none';
+        document.body.style.overflow = 'auto';
+
+        const navButtons = document.getElementById('theaterNavButtons');
+        if (navButtons) navButtons.style.display = 'block';
+
+        const totalServers = 4;
+        for (let i = 1; i <= totalServers; i++) {
+            const btnServer = document.getElementById(`btn-server${i}`);
+            if (btnServer) btnServer.style.display = 'inline-block';
+        }
+    }
+
+    function pindahEps(arah) {
+        if (typeof databaseAnime === 'undefined') return;
+        const semuaEps = [...databaseAnime.season1, ...databaseAnime.season2];
+        let targetIdx = currentGlobalIdx + arah;
+
+        if (targetIdx >= 0 && targetIdx < semuaEps.length) {
+            if (semuaEps[targetIdx].server1.startsWith("LINK_EMBED_")) {
+                alert("Episode selanjutnya belum dirilis oleh server pusat, jir!");
+                return;
+            }
+            bukaPlayer(targetIdx);
+        } else {
+            alert("Episode sudah mentok!");
+        }
+    }
+
+    document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    document.addEventListener('keydown', function(e) {
+        if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74)) || (e.ctrlKey && e.keyCode == 85)) {
+            e.preventDefault();
+        }
+    });
+
+    function tutupIklan() {
+        const ads = document.getElementById('adsOverlay');
+        if (ads) { ads.classList.remove('show'); }
+    }
+
+    function startAdCountdown() {
+        let countdownTime = 5;
+        const countdownEl = document.getElementById('adCountdown');
+        const skipBtn = document.getElementById('skipAdBtn');
+
+        if (countdownEl) countdownEl.textContent = countdownTime;
+        if (skipBtn) {
+            skipBtn.setAttribute('disabled', 'true');
+            skipBtn.style.background = '#475569';
+            skipBtn.style.color = '#94a3b8';
+            skipBtn.style.cursor = 'not-allowed';
+            skipBtn.textContent = 'Tonton Iklan Dulu';
+        }
+        
+        clearInterval(adTimer);
+        adTimer = setInterval(() => {
+            countdownTime--;
+            if (countdownEl) countdownEl.textContent = countdownTime;
+
+            if (countdownTime <= 0) {
+                clearInterval(adTimer);
+                if (skipBtn) {
+                    skipBtn.removeAttribute('disabled');
+                    skipBtn.style.background = 'var(--accent-blue)';
+                    skipBtn.style.color = '#000';
+                    skipBtn.style.cursor = 'pointer';
+                    skipBtn.textContent = 'Lewati Iklan & Nonton Anime!';
+                }
+            }
+        }, 1000);
+    }
+
+    function lewatiIklanDanNonton() {
+        if (window.youtubePlayer && typeof window.youtubePlayer.pauseVideo === 'function') {
+            window.youtubePlayer.pauseVideo();
+        }
+
+        var gateOverlay = document.getElementById('videoAdGateOverlay');
+        if (gateOverlay) {
+            gateOverlay.style.opacity = '0';
+            gateOverlay.style.pointerEvents = 'none';
+            setTimeout(() => { gateOverlay.style.display = 'none'; }, 400);
+        }
+
+        const semuaEps = [...databaseAnime.season1, ...databaseAnime.season2];
+        currentGlobalIdx = targetEpisodeIdx;
+        let sNum = currentGlobalIdx < 12 ? 1 : 2;
+        let eNum = currentGlobalIdx < 12 ? currentGlobalIdx + 1 : (currentGlobalIdx - 12) + 1;
+
+        currentServer = 1;
+        document.getElementById('btn-server1').classList.add('active');
+        document.getElementById('btn-server2').classList.remove('active');
+
+        document.getElementById('theaterIframe').src = semuaEps[currentGlobalIdx].server1;
+        document.getElementById('theaterTitle').innerText = `Otonari no Tenshi-sama - Season ${sNum} Eps ${String(eNum).padStart(2, '0')}`;
+        document.getElementById('theaterLayer').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+
+        if (window.audioPlayer && typeof window.audioPlayer.play === 'function') {
+            window.audioPlayer.play();
+        } else {
+            var globalAudio = document.querySelector('audio');
+            if (globalAudio) {
+                globalAudio.play().catch(e => console.log("Audio play dipicu!"));
+            }
+        }
+    }
+
+    window.onYouTubeIframeAPIReady = function() {
+        window.youtubePlayer = new YT.Player('adGateVideo', {
+            height: '100%',
+            width: '100%',
+            videoId: '4cZUPsswq0M',
+            playerVars: {
+                'autoplay': 0, 'mute': 1, 'controls': 0, 'rel': 0, 'modestbranding': 1, 'iv_load_policy': 3, 'playlist': '4cZUPsswq0M', 'loop': 1, 'origin': window.location.origin
+            },
+            events: {
+                'onReady': function(event) { youtubePlayerReady = true; }
+            }
+        });
+    };
+
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    if (firstScriptTag && firstScriptTag.parentNode) {
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    } else {
+        document.head.appendChild(tag);
+    }
+
+    document.getElementById('adUnmuteBtn').addEventListener('click', function() {
+        if (window.youtubePlayer && typeof window.youtubePlayer.isMuted === 'function') {
+            if (window.youtubePlayer.isMuted()) {
+                window.youtubePlayer.unMute();
+                this.innerHTML = 'Matikan Suara';
+            } else {
+                window.youtubePlayer.mute();
+                this.innerHTML = 'Nyalakan Suara';
+            }
+        }
+    });
+
+    window.addEventListener('load', () => {
+        if (typeof renderEpisodes === 'function') { renderEpisodes(1); }
+    });
+</script>
+
+<script>
+function masukFMO(){
+    document.getElementById('fmoWelcome').style.display='none';
+    document.getElementById('fmoDashboard').style.display='block';
+    document.getElementById('fmoNav').style.display='flex';
+    document.getElementById('fmo-content').classList.remove('fmo-hidden-app');
+    localStorage.setItem('fmo_entered','yes');
+    fmoRenderDashboard();
+}
+function scrollFMO(section){
+    const map = {
+        top: 'fmo-content',
+        novel: 'novel-section',
+        anime: 'anime-section',
+        manga: 'manga-section'
+    };
+    const el = document.getElementById(map[section]);
+    if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+}
+
+const __oldBukaFMO = window.bukaFMO;
+window.bukaFMO = function(type){
+    document.getElementById('fmoDashboard').style.display='none';
+    document.getElementById('fmo-content').classList.remove('fmo-hidden-app');
+    const targetMap = {
+        novel:'novel-section',
+        anime:'anime-section',
+        manga:'manga-section',
+        memory:'memory-section',
+        all:'fmo-content'
+    };
+    const target = document.getElementById(targetMap[type]);
+    if(target){
+        setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),150);
+    } else {
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+}
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('fmo_theme') || 'cosmic';
+        fmoChangeTheme(savedTheme);
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fmo-animated');
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.glass-card, .volume-box, .section-divider').forEach(el => {
+            el.classList.add('fmo-hidden-scroll');
+            observer.observe(el);
+        });
+
+        document.querySelectorAll('.chapter-item').forEach(item => {
+            const url = item.getAttribute('href');
+            if(!url || url.startsWith('#')) return;
+
+            const title = item.innerText.replace('','').replace('','').trim();
+
+            item.addEventListener('click', (e) => {
+                if(e.target.classList.contains('fmo-bookmark-btn')) return;
+
+                fmoUpdateStats('read');
+                localStorage.setItem('fmo_last_read', JSON.stringify({ title: title, url: url, type: 'Novel / Manga / Memori' }));
+            });
+
+            const btn = document.createElement('span');
+            btn.className = 'fmo-bookmark-btn';
+            btn.innerHTML = fmoIsBookmarked(url) ? '' : '';
+            btn.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                fmoToggleBookmark(url, title, 'Novel / Manga');
+                btn.innerHTML = fmoIsBookmarked(url) ? '' : '';
+                fmoRenderDashboard();
+            };
+            item.appendChild(btn);
+        });
+
+        const animeGrid = document.getElementById('grid-episode');
+        if(animeGrid) {
+            animeGrid.addEventListener('click', (e) => {
+                if(e.target.classList.contains('episode-btn')) {
+                    fmoUpdateStats('watch');
+                    localStorage.setItem('fmo_last_read', JSON.stringify({ title: e.target.innerText + ' (Season ' + currentSeason + ')', url: '#anime-section', type: 'Nonton Anime' }));
+                    fmoRenderDashboard();
+                }
+            });
+        }
+
+        fmoRenderDashboard();
+    });
+
+    function fmoChangeTheme(theme) {
+
+localStorage.setItem('fmo_theme', theme);
+
+const dashboard = document.querySelector('.fmo-dashboard');
+const root = document.documentElement;
+
+if(theme === 'default') {
+
+    document.body.style.background = '';
+
+    if(dashboard){
+        dashboard.style.borderColor = '';
+    }
+
+    root.style.setProperty('--theme-accent','#ff79c6');
+    root.style.setProperty('--theme-glow','rgba(255,121,198,.4)');
+    root.style.setProperty('--pink-glow','#ff79c6');
+
+}
+else if(theme === 'amoled') {
+
+    document.body.style.background = '#000000';
+
+    if(dashboard){
+        dashboard.style.borderColor = '#444';
+    }
+
+    root.style.setProperty('--theme-accent','#ffffff');
+    root.style.setProperty('--theme-glow','rgba(255,255,255,.15)');
+    root.style.setProperty('--pink-glow','#ffffff');
+
+}
+else if(theme === 'midnight') {
+
+    document.body.style.background =
+    'linear-gradient(180deg,#0f172a,#020617)';
+
+    if(dashboard){
+        dashboard.style.borderColor = '#3b82f6';
+    }
+
+    root.style.setProperty('--theme-accent','#60a5fa');
+    root.style.setProperty('--theme-glow','rgba(96,165,250,.4)');
+    root.style.setProperty('--pink-glow','#60a5fa');
+
+}
+else if(theme === 'cosmic') {
+
+    document.body.style.background =
+    'linear-gradient(180deg,#25182e,#05070a)';
+
+    if(dashboard){
+        dashboard.style.borderColor = '#a855f7';
+    }
+
+    root.style.setProperty('--theme-accent','#c084fc');
+    root.style.setProperty('--theme-glow','rgba(192,132,252,.4)');
+    root.style.setProperty('--pink-glow','#ff79c6');
+
+}
+else {
+
+    document.body.style.background =
+    'linear-gradient(180deg,#25182e,#05070a)';
+
+    if(dashboard){
+        dashboard.style.borderColor = '#a855f7';
+    }
+
+    root.style.setProperty('--theme-accent','#c084fc');
+    root.style.setProperty('--theme-glow','rgba(192,132,252,.4)');
+    root.style.setProperty('--pink-glow','#ff79c6');
+}
+
+}
+
+    function fmoUpdateStats(type) {
+        let stats = JSON.parse(localStorage.getItem('fmo_stats')) || {read:0, watch:0, mem:0};
+        if(stats[type] !== undefined) stats[type]++;
+        localStorage.setItem('fmo_stats', JSON.stringify(stats));
+        fmoRenderDashboard();
+    }
+
+    function fmoIsBookmarked(id) {
+        let marks = JSON.parse(localStorage.getItem('fmo_bookmarks') || '[]');
+        return marks.some(m => m.id === id);
+    }
+
+    function fmoToggleBookmark(id, title, type) {
+        let marks = JSON.parse(localStorage.getItem('fmo_bookmarks') || '[]');
+        const idx = marks.findIndex(m => m.id === id);
+        if(idx > -1) {
+            marks.splice(idx, 1);
+        } else {
+            marks.push({ id, title, type });
+        }
+        localStorage.setItem('fmo_bookmarks', JSON.stringify(marks));
+    }
+
+    function fmoRemoveBookmark(id) {
+        let marks = JSON.parse(localStorage.getItem('fmo_bookmarks') || '[]');
+        marks = marks.filter(m => m.id !== id);
+        localStorage.setItem('fmo_bookmarks', JSON.stringify(marks));
+
+        document.querySelectorAll('.chapter-item').forEach(item => {
+            const url = item.getAttribute('href');
+            if(url === id) {
+                const btn = item.querySelector('.fmo-bookmark-btn');
+                if(btn) btn.innerHTML = '';
+            }
+        });
+        fmoRenderDashboard();
+    }
+
+    function fmoRenderDashboard() {
+        const stats = JSON.parse(localStorage.getItem('fmo_stats')) || {read:0, watch:0, mem:0};
+        if(document.getElementById('stat-read')) document.getElementById('stat-read').innerText = stats.read;
+        if(document.getElementById('stat-watch')) document.getElementById('stat-watch').innerText = stats.watch;
+        if(document.getElementById('stat-mem')) document.getElementById('stat-mem').innerText = stats.mem;
+
+        const lastRead = JSON.parse(localStorage.getItem('fmo_last_read'));
+        const crContainer = document.getElementById('fmoContinueReading');
+        const crContent = document.getElementById('fmoContinueContent');
+        if(lastRead && crContainer && crContent) {
+            crContainer.style.display = 'block';
+            crContent.innerHTML = `
+                <a href="${lastRead.url}" class="fmo-bookmark-item" style="background: rgba(59,130,246,0.1); border-color: var(--accent-blue);">
+                    <div><strong style="color:var(--text-main);">${lastRead.title}</strong><br><small style="color:var(--text-dim);">${lastRead.type}</small></div>
+                    <span style="font-size:18px;"></span>
+                </a>`;
+            if (lastRead.url === '#anime-section') {
+                crContent.querySelector('a').onclick = (e) => {
+                    e.preventDefault();
+                    bukaFMO('anime');
+                };
+            }
+        }
+
+        const marks = JSON.parse(localStorage.getItem('fmo_bookmarks') || '[]');
+        const bmList = document.getElementById('fmoBookmarkList');
+        if(bmList) {
+            if(marks.length === 0) {
+                bmList.innerHTML = '<small style="color:var(--text-dim)">Belum ada bookmark</small>';
+            } else {
+                bmList.innerHTML = marks.map(m => `
+                    <div class="fmo-bookmark-item">
+                        <a href="${m.id}" style="color:white; text-decoration:none; flex-grow:1;">
+                            <strong>${m.title}</strong><br><small style="color:var(--text-dim);">${m.type}</small>
+                        </a>
+                        <button onclick="fmoRemoveBookmark('${m.id}')" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:16px;">x</button>
+                    </div>
+                `).join('');
+            }
+        }
+    }
+
+    function fmoSearch() {
+        const query = document.getElementById('fmoSearchInput').value.toLowerCase();
+        const resultsDiv = document.getElementById('fmoSearchResults');
+
+        if(query.length < 2) {
+            resultsDiv.innerHTML = '';
+            return;
+        }
+
+        let results = [];
+        document.querySelectorAll('.chapter-item').forEach(item => {
+            const title = item.innerText.replace('','').replace('','').replace('','').replace('','').trim();
+            if(title.toLowerCase().includes(query)) {
+                results.push({title: title, url: item.getAttribute('href')});
+            }
+        });
+
+        if(results.length > 0) {
+            resultsDiv.innerHTML = results.slice(0, 5).map(r => `
+                <a href="${r.url}" class="fmo-bookmark-item" style="margin-top:5px; background: rgba(255,121,198,0.1);">
+                    ${r.title} <span></span>
+                </a>
+            `).join('');
+        } else {
+            resultsDiv.innerHTML = '<small style="color:var(--text-dim); display:block; margin-top:5px;">Arsip tidak ditemukan</small>';
+        }
+    }
+</script>
+
+<div id="authModal" class="auth-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 7, 10, 0.85); backdrop-filter: blur(12px); justify-content: center; align-items: center; z-index: 9999; transition: all 0.3s ease;">
+    <div class="auth-box" style="background: rgba(15, 23, 42, 0.8); border: 2px solid var(--pink-glow); box-shadow: 0 0 35px rgba(255, 121, 198, 0.25); padding: 40px 30px; border-radius: 24px; width: 90%; max-width: 400px; text-align: center; position: relative; backdrop-filter: blur(20px); animation: modalFadeIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-sizing: border-box;">
+
+        <span class="close-auth" onclick="tutupAuth()" style="position: absolute; top: 20px; right: 25px; color: var(--text-dim); font-size: 28px; cursor: pointer; transition: all 0.2s ease; display: inline-block;">x</span>
+
+        <div class="auth-header" style="margin-bottom: 30px;">
+            <div style="font-size: 45px; margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(255,121,198,0.3));"></div>
+            <h2 id="authTitle" style="font-size: 24px; color: var(--pink-glow); margin: 0; text-shadow: 0 0 15px rgba(255, 121, 198, 0.6); font-weight: 700; letter-spacing: 0.5px;">Login FMO</h2>
+            <p id="authSubtitle" style="color: var(--text-dim); font-size: 13px; margin-top: 8px; opacity: 0.8;">Silakan masuk untuk melanjutkan akses penuh</p>
+        </div>
+
+        <div class="auth-form-group" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+            <input id="authUsername" placeholder="Username Kamu" style="display: none; width: 100%; box-sizing: border-box; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: var(--text-main); font-size: 14px; outline: none; transition: all 0.25s ease;">
+
+            <input id="authEmail" type="email" placeholder="Alamat Email" style="width: 100%; box-sizing: border-box; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: var(--text-main); font-size: 14px; outline: none; transition: all 0.25s ease;">
+
+            <input id="authPassword" type="password" placeholder="Password" style="width: 100%; box-sizing: border-box; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: var(--text-main); font-size: 14px; outline: none; transition: all 0.25s ease;">
+        </div>
+
+        <button onclick="prosesAuth()" id="authButton" style="width: 100%; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #ff79c6 0%, #c084fc 100%); color: #05070a; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(255, 121, 198, 0.35);">
+            Sign In
+        </button>
+
+        <p onclick="gantiMode()" id="authSwitch" style="color: var(--text-dim); font-size: 13px; margin-top: 22px; cursor: pointer; transition: color 0.2s ease; display: inline-block;">
+            Belum punya akun? <span style="color: var(--pink-glow); text-decoration: none; font-weight: 600;">Daftar di sini</span>
+        </p>
+
+    </div>
+</div>
+
+<button class="fmo-login-btn" onclick="bukaAuth()">
+    Login
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+</body>
+</html>
